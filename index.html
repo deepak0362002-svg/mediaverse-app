@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaVerse – Your Offline Visual & Sonic Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:    #080C10;
+    --bg-card:    #0D1219;
+    --bg-elevated:#111820;
+    --accent:     #00E676;
+    --accent-dim: #00C853;
+    --accent-glow:rgba(0,230,118,0.18);
+    --accent2:    #1DE9B6;
+    --text-primary:#F0F4F8;
+    --text-secondary:#8A9BB0;
+    --text-muted:  #4A5568;
+    --border:      rgba(0,230,118,0.12);
+    --border-card: rgba(255,255,255,0.06);
+    --radius-lg:  20px;
+    --radius-xl:  28px;
+    --radius-full:999px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-deep);
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;z-index:0;opacity:.4;
+  }
+
+  /* ── AMBIENT GLOW ORBS ── */
+  .orb{
+    position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;
+  }
+  .orb-1{width:600px;height:600px;background:rgba(0,230,118,0.06);top:-200px;right:-150px;}
+  .orb-2{width:500px;height:500px;background:rgba(29,233,182,0.05);bottom:-100px;left:-150px;}
+
+  /* ── NAV ── */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;
+    background:rgba(8,12,16,0.85);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;font-weight:700;letter-spacing:-0.3px;
+    color:var(--text-primary);
+  }
+  .nav-logo-icon{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;
+  }
+  .nav-links{display:flex;gap:28px;}
+  .nav-links a{
+    color:var(--text-secondary);text-decoration:none;
+    font-size:14px;font-weight:500;transition:color .2s;
+  }
+  .nav-links a:hover{color:var(--accent);}
+  .nav-cta{
+    padding:8px 20px;border-radius:var(--radius-full);
+    background:var(--accent);color:#000;font-weight:600;
+    font-size:13px;text-decoration:none;transition:opacity .2s;
+  }
+  .nav-cta:hover{opacity:.85;}
+
+  /* ── SECTIONS ── */
+  section{position:relative;z-index:1;}
+
+  /* ── HERO ── */
+  .hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    text-align:center;
+    padding:120px 24px 80px;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 16px;border-radius:var(--radius-full);
+    background:var(--accent-glow);border:1px solid var(--border);
+    font-size:12px;font-weight:500;color:var(--accent);
+    letter-spacing:.5px;text-transform:uppercase;margin-bottom:28px;
+  }
+  .hero-badge::before{
+    content:'';width:6px;height:6px;border-radius:50%;
+    background:var(--accent);animation:pulse 1.8s ease infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.8);}}
+  
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(40px,8vw,88px);
+    font-weight:700;line-height:1.0;
+    letter-spacing:-2px;margin-bottom:24px;
+  }
+  h1 .accent{
+    background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .hero-sub{
+    max-width:560px;margin:0 auto 44px;
+    color:var(--text-secondary);font-size:18px;line-height:1.65;font-weight:400;
+  }
+  .hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:14px 28px;border-radius:var(--radius-full);
+    background:var(--accent);color:#000;font-weight:700;
+    font-size:15px;text-decoration:none;transition:all .2s;
+    box-shadow:0 0 32px rgba(0,230,118,0.25);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 48px rgba(0,230,118,0.4);}
+  .btn-secondary{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:14px 28px;border-radius:var(--radius-full);
+    background:transparent;color:var(--text-primary);
+    border:1px solid var(--border-card);
+    font-weight:600;font-size:15px;text-decoration:none;transition:all .2s;
+  }
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* ── PHONE MOCKUP ── */
+  .mockup-wrap{
+    position:relative;margin-top:72px;
+    display:flex;justify-content:center;gap:20px;align-items:flex-start;
+  }
+  .phone{
+    width:220px;border-radius:36px;
+    background:var(--bg-card);
+    border:1.5px solid var(--border-card);
+    overflow:hidden;
+    box-shadow:0 40px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .phone.center{
+    width:240px;transform:translateY(-20px);
+    box-shadow:0 40px 100px rgba(0,230,118,.12), 0 0 0 1px rgba(0,230,118,.15);
+    border-color:rgba(0,230,118,.2);
+  }
+  .phone-screen{
+    padding:20px 16px 16px;
+    background:linear-gradient(180deg,#0D1219 0%,#080C10 100%);
+  }
+  /* Screen 1 – Home */
+  .s-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .s-logo-box{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .s-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;}
+  .s-sub{font-size:9px;color:var(--text-muted);}
+  .s-section-label{font-size:10px;font-weight:600;color:var(--text-secondary);margin-bottom:10px;letter-spacing:.3px;}
+  .s-card{
+    border-radius:14px;overflow:hidden;margin-bottom:14px;
+    background:var(--bg-elevated);border:1px solid var(--border-card);
+  }
+  .s-card-thumb{
+    width:100%;height:80px;object-fit:cover;
+    background:linear-gradient(135deg,#1a2a1a,#0d1a0d);
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;position:relative;
+  }
+  .s-card-thumb .s-play{
+    width:32px;height:32px;border-radius:50%;
+    background:rgba(0,0,0,.6);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;border:1.5px solid rgba(255,255,255,.3);
+  }
+  .s-card-body{padding:10px 12px;}
+  .s-card-name{font-size:11px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .s-card-meta{font-size:9px;color:var(--text-muted);}
+  .s-progress{
+    height:3px;background:var(--bg-deep);
+    border-radius:2px;margin-top:6px;overflow:hidden;
+  }
+  .s-progress-bar{height:100%;background:var(--accent);width:65%;border-radius:2px;}
+  .s-row{display:flex;gap:10px;margin-bottom:14px;}
+  .s-mini{flex:1;background:var(--bg-elevated);border-radius:12px;padding:10px;border:1px solid var(--border-card);}
+  .s-mini-label{font-size:8.5px;color:var(--text-muted);margin-bottom:4px;}
+  .s-mini-val{font-size:11px;font-weight:600;color:var(--accent);}
+  .s-music-row{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;background:var(--bg-elevated);
+    border-radius:12px;margin-bottom:8px;border:1px solid var(--border-card);
+  }
+  .s-music-thumb{
+    width:32px;height:32px;border-radius:8px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .s-music-name{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .s-music-meta{font-size:8px;color:var(--text-muted);}
+  /* Bottom nav */
+  .s-bottom-nav{
+    display:flex;border-top:1px solid var(--border-card);
+    padding:10px 0 6px;margin-top:4px;
+  }
+  .s-nav-item{
+    flex:1;display:flex;flex-direction:column;
+    align-items:center;gap:3px;font-size:7px;color:var(--text-muted);
+  }
+  .s-nav-item.active{color:var(--accent);}
+  .s-nav-icon{font-size:13px;}
+
+  /* Screen 2 – Videos */
+  .s-search{
+    background:var(--bg-elevated);border-radius:12px;
+    padding:8px 12px;margin-bottom:14px;
+    font-size:10px;color:var(--text-muted);
+    display:flex;align-items:center;gap:6px;border:1px solid var(--border-card);
+  }
+  .s-folders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+  .s-folder{
+    background:var(--bg-elevated);border-radius:14px;
+    padding:14px 12px;border:1px solid var(--border-card);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    transition:border-color .2s;
+  }
+  .s-folder:nth-child(1){border-color:rgba(0,230,118,.2);}
+  .s-folder-icon{font-size:22px;}
+  .s-folder-name{font-size:10px;font-weight:600;}
+  .s-folder-count{font-size:8.5px;color:var(--text-muted);}
+
+  /* Screen 3 – Settings */
+  .s-page-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:18px;}
+  .s-group-label{font-size:9px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
+  .s-setting{
+    background:var(--bg-elevated);border-radius:12px;
+    padding:10px 12px;margin-bottom:8px;border:1px solid var(--border-card);
+    display:flex;align-items:center;gap:10px;
+  }
+  .s-setting-icon{font-size:16px;width:20px;text-align:center;}
+  .s-setting-text{flex:1;}
+  .s-setting-name{font-size:10px;font-weight:600;}
+  .s-setting-desc{font-size:8px;color:var(--text-muted);margin-top:2px;}
+  .s-toggle{
+    width:30px;height:17px;border-radius:var(--radius-full);
+    background:var(--accent);position:relative;flex-shrink:0;
+  }
+  .s-toggle::after{
+    content:'';position:absolute;width:13px;height:13px;
+    border-radius:50%;background:#fff;top:2px;right:2px;
+  }
+  .s-tag{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:6px;padding:3px 8px;font-size:9px;
+    color:var(--accent);font-weight:600;flex-shrink:0;
+  }
+
+  /* ── FEATURES ── */
+  .features{padding:100px 24px;}
+  .section-eyebrow{
+    text-align:center;font-size:12px;font-weight:600;
+    color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;
+  }
+  .section-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(28px,4vw,48px);font-weight:700;
+    text-align:center;margin-bottom:16px;letter-spacing:-1px;
+  }
+  .section-desc{
+    text-align:center;color:var(--text-secondary);
+    font-size:17px;line-height:1.7;max-width:520px;margin:0 auto 64px;
+  }
+  .features-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;max-width:1100px;margin:0 auto;
+  }
+  .feat-card{
+    background:var(--bg-card);border-radius:var(--radius-xl);
+    padding:28px;border:1px solid var(--border-card);
+    position:relative;overflow:hidden;
+    transition:border-color .3s,transform .3s;
+  }
+  .feat-card:hover{border-color:var(--border);transform:translateY(-4px);}
+  .feat-card::before{
+    content:'';position:absolute;
+    top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent-glow),transparent);
+  }
+  .feat-icon{
+    width:48px;height:48px;border-radius:14px;
+    background:var(--accent-glow);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;margin-bottom:18px;
+  }
+  .feat-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px;font-weight:700;margin-bottom:10px;
+  }
+  .feat-desc{
+    color:var(--text-secondary);font-size:14px;line-height:1.65;
+  }
+
+  /* ── TABS UI SHOWCASE ── */
+  .tabs-showcase{padding:80px 24px;background:var(--bg-card);}
+  .tabs-header{max-width:1100px;margin:0 auto 48px;}
+  .tabs-nav{
+    display:flex;gap:4px;background:var(--bg-deep);
+    border-radius:var(--radius-full);padding:4px;
+    width:fit-content;max-width:100%;overflow-x:auto;
+    margin:0 auto 40px;
+  }
+  .tab-btn{
+    padding:9px 20px;border-radius:var(--radius-full);
+    font-size:13px;font-weight:500;cursor:pointer;
+    border:none;background:transparent;color:var(--text-secondary);
+    white-space:nowrap;transition:all .2s;
+  }
+  .tab-btn.active{background:var(--accent);color:#000;font-weight:700;}
+  .tab-content{
+    display:none;max-width:1100px;margin:0 auto;
+    animation:fadeIn .3s ease;
+  }
+  .tab-content.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* Design tokens display */
+  .tokens-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;
+  }
+  .token-card{
+    background:var(--bg-elevated);border-radius:16px;
+    padding:20px;border:1px solid var(--border-card);
+  }
+  .token-swatch{width:100%;height:56px;border-radius:10px;margin-bottom:12px;}
+  .token-name{font-size:12px;font-weight:600;margin-bottom:4px;}
+  .token-val{font-size:11px;color:var(--text-muted);font-family:monospace;}
+
+  /* ── PRIVACY LINK BANNER ── */
+  .privacy-banner{
+    max-width:800px;margin:0 auto;
+    background:var(--bg-card);border-radius:var(--radius-xl);
+    padding:40px;border:1px solid var(--border);
+    text-align:center;
+  }
+  .privacy-banner h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:28px;font-weight:700;margin-bottom:12px;
+  }
+  .privacy-banner p{color:var(--text-secondary);margin-bottom:24px;line-height:1.6;}
+
+  /* ── FOOTER ── */
+  footer{
+    padding:60px 24px 32px;border-top:1px solid var(--border-card);
+    text-align:center;position:relative;z-index:1;
+  }
+  .footer-logo{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;font-weight:700;margin-bottom:12px;
+  }
+  .footer-logo span{color:var(--accent);}
+  .footer-links{
+    display:flex;gap:24px;justify-content:center;flex-wrap:wrap;
+    margin-bottom:32px;
+  }
+  .footer-links a{
+    color:var(--text-secondary);text-decoration:none;
+    font-size:14px;transition:color .2s;
+  }
+  .footer-links a:hover{color:var(--accent);}
+  .footer-copy{color:var(--text-muted);font-size:13px;}
+
+  /* ── PRIVACY POLICY PAGE ── */
+  #privacy-page{display:none;}
+  body.show-privacy main{display:none;}
+  body.show-privacy #privacy-page{display:block;}
+
+  /* ── STATS ROW ── */
+  .stats{
+    display:flex;gap:0;max-width:900px;margin:0 auto;
+    padding:48px 24px;border-top:1px solid var(--border-card);
+    border-bottom:1px solid var(--border-card);
+  }
+  .stat{flex:1;text-align:center;padding:0 20px;}
+  .stat+.stat{border-left:1px solid var(--border-card);}
+  .stat-val{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:36px;font-weight:700;color:var(--accent);
+    line-height:1;margin-bottom:8px;
+  }
+  .stat-label{font-size:13px;color:var(--text-secondary);}
+
+  @media(max-width:768px){
+    nav{padding:14px 20px;}
+    .nav-links{display:none;}
+    .mockup-wrap .phone:not(.center){display:none;}
+    .stats{flex-wrap:wrap;}
+    .stat{flex:50%;border:none;padding:20px;}
+    .stat+.stat{border:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">▶</div>
+    MediaVerse
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#design">Design</a>
+    <a href="privacy.html">Privacy</a>
+  </div>
+  <a href="https://play.google.com/store" class="nav-cta">Get App →</a>
+</nav>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🎬 Now on Android</div>
+  <h1>Your <span class="accent">Offline</span><br>Media Universe</h1>
+  <p class="hero-sub">MediaVerse brings all your local videos, music, and playlists into one beautifully crafted, completely offline experience.</p>
+  <div class="hero-actions">
+    <a href="https://play.google.com/store" class="btn-primary">⬇ Download Free</a>
+    <a href="privacy.html" class="btn-secondary">📄 Privacy Policy</a>
+  </div>
+
+  <!-- PHONE MOCKUPS -->
+  <div class="mockup-wrap">
+    <!-- Phone 1: Videos -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="s-search">🔍 Search local videos…</div>
+        <div class="s-section-label">FOLDERS</div>
+        <div class="s-folders">
+          <div class="s-folder">
+            <div class="s-folder-icon">📁</div>
+            <div class="s-folder-name">Download</div>
+            <div class="s-folder-count">14 videos</div>
+          </div>
+          <div class="s-folder">
+            <div class="s-folder-icon">📁</div>
+            <div class="s-folder-name">Camera</div>
+            <div class="s-folder-count">47 videos</div>
+          </div>
+          <div class="s-folder">
+            <div class="s-folder-icon">📁</div>
+            <div class="s-folder-name">Telegram</div>
+            <div class="s-folder-count">2 videos</div>
+          </div>
+          <div class="s-folder">
+            <div class="s-folder-icon">📁</div>
+            <div class="s-folder-name">Movies</div>
+            <div class="s-folder-count">1 video</div>
+          </div>
+        </div>
+        <div class="s-bottom-nav">
+          <div class="s-nav-item"><div class="s-nav-icon">🏠</div>Home</div>
+          <div class="s-nav-item active"><div class="s-nav-icon">📹</div>Videos</div>
+          <div class="s-nav-item"><div class="s-nav-icon">🎵</div>Music</div>
+          <div class="s-nav-item"><div class="s-nav-icon">📋</div>Lists</div>
+          <div class="s-nav-item"><div class="s-nav-icon">⚙</div>Settings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 2: Home (CENTER) -->
+    <div class="phone center">
+      <div class="phone-screen">
+        <div class="s-header">
+          <div class="s-logo-box">▶</div>
+          <div>
+            <div class="s-title">MediaVerse Hub</div>
+            <div class="s-sub">Your offline universe</div>
+          </div>
+        </div>
+        <div class="s-section-label">CONTINUE WATCHING</div>
+        <div class="s-card">
+          <div class="s-card-thumb" style="background:linear-gradient(135deg,#1a2a1a,#0d1a0d);">
+            <div class="s-play">▶</div>
+          </div>
+          <div class="s-card-body">
+            <div class="s-card-name">Moviesda.Mobi</div>
+            <div class="s-card-meta">00:27 / 01:42:38</div>
+            <div class="s-progress"><div class="s-progress-bar"></div></div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-mini">
+            <div class="s-mini-label">Videos</div>
+            <div class="s-mini-val">71</div>
+          </div>
+          <div class="s-mini">
+            <div class="s-mini-label">Songs</div>
+            <div class="s-mini-val">24</div>
+          </div>
+          <div class="s-mini">
+            <div class="s-mini-label">Lists</div>
+            <div class="s-mini-val">3</div>
+          </div>
+        </div>
+        <div class="s-section-label">RECENT MUSIC</div>
+        <div class="s-music-row">
+          <div class="s-music-thumb">🎵</div>
+          <div style="flex:1;overflow:hidden">
+            <div class="s-music-name">Ente Pennine Ringtone</div>
+            <div class="s-music-meta">00:27</div>
+          </div>
+        </div>
+        <div class="s-bottom-nav">
+          <div class="s-nav-item active"><div class="s-nav-icon">🏠</div>Home</div>
+          <div class="s-nav-item"><div class="s-nav-icon">📹</div>Videos</div>
+          <div class="s-nav-item"><div class="s-nav-icon">🎵</div>Music</div>
+          <div class="s-nav-item"><div class="s-nav-icon">📋</div>Lists</div>
+          <div class="s-nav-item"><div class="s-nav-icon">⚙</div>Settings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 3: Settings -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="s-page-title">App Configuration</div>
+        <div class="s-group-label">Appearance</div>
+        <div class="s-setting">
+          <div class="s-setting-icon">🌙</div>
+          <div class="s-setting-text">
+            <div class="s-setting-name">Dark Theme Mode</div>
+            <div class="s-setting-desc">Deep navy layout</div>
+          </div>
+          <div class="s-toggle"></div>
+        </div>
+        <div class="s-group-label">Playback Engine</div>
+        <div class="s-setting">
+          <div class="s-setting-icon">⚡</div>
+          <div class="s-setting-text">
+            <div class="s-setting-name">Hardware Acceleration</div>
+            <div class="s-setting-desc">Optimized decoders</div>
+          </div>
+          <div class="s-toggle"></div>
+        </div>
+        <div class="s-setting">
+          <div class="s-setting-icon">🔊</div>
+          <div class="s-setting-text">
+            <div class="s-setting-name">Default Audio Speed</div>
+            <div class="s-setting-desc">New song default</div>
+          </div>
+          <div class="s-tag">1.0×</div>
+        </div>
+        <div class="s-group-label">General</div>
+        <div class="s-setting">
+          <div class="s-setting-icon">👆</div>
+          <div class="s-setting-text">
+            <div class="s-setting-name">Swipe Gestures</div>
+            <div class="s-setting-desc">Volume & brightness</div>
+          </div>
+          <div class="s-toggle"></div>
+        </div>
+        <div class="s-bottom-nav">
+          <div class="s-nav-item"><div class="s-nav-icon">🏠</div>Home</div>
+          <div class="s-nav-item"><div class="s-nav-icon">📹</div>Videos</div>
+          <div class="s-nav-item"><div class="s-nav-icon">🎵</div>Music</div>
+          <div class="s-nav-item"><div class="s-nav-icon">📋</div>Lists</div>
+          <div class="s-nav-item active"><div class="s-nav-icon">⚙</div>Settings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-val">100%</div><div class="stat-label">Offline & Private</div></div>
+  <div class="stat"><div class="stat-val">0</div><div class="stat-label">Cloud Servers</div></div>
+  <div class="stat"><div class="stat-val">6+</div><div class="stat-label">Tab Sections</div></div>
+  <div class="stat"><div class="stat-val">Free</div><div class="stat-label">No Ads, Ever</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-eyebrow">Everything You Need</div>
+  <h2 class="section-title">Crafted for media lovers</h2>
+  <p class="section-desc">Every feature designed to give you full control over your local media — with zero internet, zero tracking.</p>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">📹</div>
+      <div class="feat-name">Video Library</div>
+      <div class="feat-desc">Browse all local videos by folder with thumbnail previews, resolution badges, and instant search. Hardware-accelerated playback for smooth 4K streams.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎵</div>
+      <div class="feat-name">Music Player</div>
+      <div class="feat-desc">Full music library with Albums, Artists, and Songs tabs. Add to playlists, like tracks, and control playback speed natively.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📋</div>
+      <div class="feat-name">Playlists Hub</div>
+      <div class="feat-desc">Create unlimited playlists for both audio and video. Mix media types freely and organize your collection your way.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⏱</div>
+      <div class="feat-name">History & Likes</div>
+      <div class="feat-desc">Resume where you left off. Liked items and recently played tracks kept in a private SQLite database — never leaving your device.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌙</div>
+      <div class="feat-name">Deep Navy Theme</div>
+      <div class="feat-desc">OLED-optimized dark theme with a signature emerald-green accent. Easy on the eyes for late-night sessions.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-name">Scoped Storage</div>
+      <div class="feat-desc">All data lives in secure local SQLite isolation. No accounts, no cloud sync, no analytics. Your media stays yours.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY LINK SECTION -->
+<section style="padding:80px 24px;position:relative;z-index:1;" id="privacy-section">
+  <div class="privacy-banner">
+    <div style="font-size:48px;margin-bottom:16px;">🔒</div>
+    <h2>Your Privacy, Guaranteed</h2>
+    <p>MediaVerse uses Scoped Storage to keep your local directories private. All scanned data is stored in secure SQLite isolation on your device. No cloud servers are ever contacted.</p>
+    <a href="privacy.html" class="btn-primary" style="display:inline-flex;margin:0 auto;">Read Full Privacy Policy →</a>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Media<span>Verse</span></div>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="https://play.google.com/store">Google Play</a>
+    <a href="mailto:devdeepak@example.com">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 DevDeepak · MediaVerse · All rights reserved</div>
+</footer>
+
+</body>
+</html>
