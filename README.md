@@ -1,60 +1,48 @@
 # MediaVerse
 
-An offline-first video and music player for Android. MediaVerse scans your local media library, keeps playback alive in the background, and remembers your queue after a restart.
+Landing page and privacy policy for **MediaVerse**, an offline-first Android video and music player ("Your Offline Visual & Sonic Universe").
 
-## Features
+Live site: https://deepak0362002-svg.github.io/mediaverse-app (if GitHub Pages enabled) — otherwise open `index.html` directly.
 
-- **Offline-first** — plays video and music from local storage, no network required.
-- **Library scanning** — discovers media on the device and organizes it for browsing.
-- **Background playback** — keeps playing when the app is in the background or the screen is off.
-- **Persistent queue** — restores your playback queue and position after a restart.
-- **Play Store release** — shipped and available on Google Play.
+## What's in this repo
 
-## Tech stack
+- `index.html` — single-page marketing site: hero, feature grid, privacy link banner, Google AdMob ad slots.
+- `privacy.html` — full privacy policy (data handling, Scoped Storage, AdMob disclosure).
 
-- **Kotlin** — primary language.
-- **Media3 (ExoPlayer)** — media playback, background service, and notification controls.
-- **Offline storage** — local database for library metadata and queue state.
+## App highlights (described on the site)
 
-## Getting started
+- **Video Library** — browse local videos by folder with thumbnails, resolution badges, instant search; hardware-accelerated playback (incl. 4K).
+- **Music Player** — Albums / Artists / Songs tabs, playlists, likes, playback-speed control.
+- **Playlists Hub** — unlimited playlists mixing audio and video.
+- **History & Likes** — resume where you left off; stored in a private local SQLite DB, never leaving the device.
+- **Deep Navy Theme** — OLED-optimized dark theme with emerald-green accent.
+- **Scoped Storage** — data lives in secure local SQLite isolation; no accounts, no cloud sync, no analytics.
 
-### Prerequisites
+## Privacy
 
-- Android Studio (latest stable)
-- JDK 17+
-- Android SDK (minSdk/targetSdk as configured in `build.gradle`)
+MediaVerse has no internet permission of its own; the only network use is Google AdMob ad delivery (requires `INTERNET`). All media, history, likes, and playlists stay on-device. Full details in `privacy.html`.
 
-### Build
+## Tech
+
+- Plain HTML/CSS/JS (no build step, no dependencies).
+- Google AdMob / AdSense ad units embedded in `index.html`.
+- Google Fonts (Space Grotesk, Inter).
+
+## Run locally
 
 ```bash
 git clone https://github.com/deepak0362002-svg/mediaverse-app.git
 cd mediaverse-app
-./gradlew assembleDebug
+# open index.html in a browser, or serve statically:
+python -m http.server 8000
 ```
 
-### Run
+## Developer
 
-Open the project in Android Studio and run on an emulator or a physical device with local media files.
+**DevDeepak** (deepak0362002-svg)
 
-## Project structure
-
-```
-mediaverse-app/
-├── app/
-│   ├── src/main/java/...   # Kotlin sources
-│   ├── src/main/res/        # Layouts, drawables, strings
-│   └── build.gradle.kts
-├── gradle/
-└── README.md
-```
-
-## Author
-
-**Deepak** — Android Developer & Algo Trading Bot Builder
-
-- Email: deepak0362002@gmail.com
-- GitHub: [deepak0362002-svg](https://github.com/deepak0362002-svg)
+- GitHub: https://github.com/deepak0362002-svg
 
 ## License
 
-All rights reserved. Contact the author for licensing inquiries.
+All rights reserved. Contact the developer for licensing inquiries.
